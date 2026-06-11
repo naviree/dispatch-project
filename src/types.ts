@@ -7,3 +7,16 @@ export interface ServiceTicket {
   distanceMiles: number;
   durationText: string;
 }
+
+export interface NewTicketData {
+  customerName: string;
+  address: string;
+  tireSize: string;
+}
+
+export interface EditTicketData {
+  customerName: string;
+  address: string;
+  tireSize: string;
+  status: 'Queued' | 'En Route' | 'Completed';
+}

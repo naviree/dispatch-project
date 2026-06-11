@@ -1,3 +1,4 @@
+
 const express = require("express");
 const sqlite3 = require("sqlite3");
 const path = require("path");
@@ -6,7 +7,7 @@ const cors = require("cors");
 const app = express();
 app.use(express.json());
 app.use(cors());
-const PORT = 5000;
+const PORT = 5001;
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
@@ -46,6 +47,8 @@ db.serialize(() => {
   }
   );
 });
+
+
 // API EndPoints
 
 
@@ -61,14 +64,58 @@ app.get('/api/tickets', (req, res) => {
 });
 
 // this is an endpoint to simulate the dispatching of a van 
-
 app.patch('/api/tickets/:id', (req, res) => {
   const { status } = req.body;
-  db.run(`UPDATE service_tickets SET status = ? WHERE id = ?`, [status, req.params.id], function(err) {
+  db.run(`UPDATE service_tickets SET status = ? WHERE id = ?`, [status, req.params.id], function (err) {
     if (err) {
       res.status(500).json({ error: err.message });
       return;
     }
     res.json({ message: "Status updated successfully!" });
   });
+});
+
+// add the ability to create a service ticket 
+app.post('/api/tickets', (req, res) => {
+  const { customerName, address, tireSize } = req.body;
+  // Set default values for the new ticket
+  const status = 'Queued';
+  const distanceMiles = 0.0;
+  const durationText = 'Pending';
+
+  db.run(
+    `INSERT INTO service_tickets (customerName, address, tireSize, status, distanceMiles, durationText) VALUES (?, ?, ?, ?, ?, ?)`,
+    [customerName, address, tireSize, status, distanceMiles, durationText],
+    function (err) {
+      if (err) {
+        res.status(500).json({ error: err.message });
+        return;
+      }
+      res.json({ message: "Ticket created successfully!", id: this.lastID });
+    }
+  );
+});
+
+// edit ticket 
+app.put('/api/tickets/:id', (req, res) => {
+  const { customerName, address, tireSize, status } = req.body;
+  db.run(`UPDATE service_tickets SET customerName = ?, address = ?, tireSize = ?, status = ? WHERE id = ?`, [customerName, address, tireSize, status, req.params.id], function (err) {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json({ message: "Ticket updated successfully!" });
+  });
+});
+
+// delete the ticket from DB
+app.delete('/api/tickets/:id', (req, res) => {
+  db.run(`DELETE FROM service_tickets WHERE id = ?`, [req.params.id], function (err) {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    res.json({ message: "Ticket deleted successfully!" });
+  });
+
 });
